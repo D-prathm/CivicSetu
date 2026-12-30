@@ -6,7 +6,7 @@ const PROBE = /(\/\.(env|git|aws|ssh)|wp-(admin|login)|\.php$|etc\/passwd|\.\.[\
 const UPLOAD = /^\/api\/(complaints(\/[^/]+\/action)?|acc\/complaints\/)/;
 function waf(req, res, next) {
   const deny = (code = 403) => res.status(code).json({ ok: false, error: 'Request blocked.' });
-  if (!['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS'].includes(req.method)) return deny(405);
+  if (!['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'].includes(req.method)) return deny(405);
   if (req.originalUrl.length > 2000) return deny(414);
   if (PROBE.test(req.originalUrl) || /<script|%3cscript/i.test(req.originalUrl)) return deny();
   if (!UPLOAD.test(req.path) && Number(req.headers['content-length'] || 0) > 64 * 1024) return deny(413);
